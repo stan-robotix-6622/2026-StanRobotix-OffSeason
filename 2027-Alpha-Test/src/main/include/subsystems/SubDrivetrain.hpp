@@ -32,7 +32,9 @@ class SubDrivetrain : public wpi::cmd::SubsystemBase {
 	SubDrivetrain();
 
 	void Periodic() override;
-	// void InitSendable(wpi::util::SendableBuilder& builder) override;
+	
+	std::string_view GetTelemetryType() const override { return "Drivetrain"; }
+	void LogTo(wpi::telemetry::TelemetryTable& table) const override;
 
 	void ConfigurePathplanner();
 
@@ -71,8 +73,8 @@ class SubDrivetrain : public wpi::cmd::SubsystemBase {
 	wpi::math::Translation2d* mBackRightLocation;
 
 	wpi::nt::NetworkTableInstance inst = wpi::nt::NetworkTableInstance::GetDefault();
-	std::shared_ptr<wpi::nt::NetworkTable> mNTDrivetrainTable = inst.GetTable("SmartDashboard/drivetrain");
-	std::shared_ptr<wpi::nt::NetworkTable> mNTSwervePIDTable = inst.GetTable("SmartDashboard/swerve");
+	std::shared_ptr<wpi::nt::NetworkTable> mNTDrivetrainTable = inst.GetTable("telemetry/drivetrain");
+	std::shared_ptr<wpi::nt::NetworkTable> mNTSwervePIDTable = inst.GetTable("telemetry/swerve");
 
 	wpi::nt::StructArrayPublisher<wpi::math::SwerveModuleVelocity> mCurrentModuleVelocitiesPublisher;
 	wpi::nt::StructPublisher<wpi::math::ChassisVelocities> mCurrentChassisVelocityPublisher;

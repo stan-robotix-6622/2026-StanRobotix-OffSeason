@@ -5,7 +5,7 @@
 #include "RobotContainer.hpp"
 
 #include <wpi/commands2/Commands.hpp>
-// #include <wpi/smartdashboard/SmartDashboard.hpp>
+#include <wpi/telemetry/Telemetry.hpp>
 
 #include "Constants.hpp"
 
@@ -15,13 +15,13 @@ RobotContainer::RobotContainer()
 
   mDrivetrain = new SubDrivetrain{};
 
-  // wpi::SmartDashboard::PutData(mDrivetrain);
-
   mDrivetrain->SetDefaultCommand(mDrivetrain->Run([this] {mDrivetrain->driveFieldRelative(
     mDriverController->GetLeftX(),
     mDriverController->GetLeftY(),
     mDriverController->GetRightX(),
-    1 - mDriverController->GetRightTrigger());}));
+    1 - mDriverController->GetRightTrigger());
+    // wpi::telemetry::Log("drivetrain", mDrivetrain);
+  }));
 
   ConfigureBindings();
 }

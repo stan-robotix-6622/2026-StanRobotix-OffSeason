@@ -5,8 +5,8 @@
 #include "subsystems/SwerveModule.hpp"
 
 #include <wpi/framework/RobotBase.hpp>
-// #include <wpi/smartdashboard/SmartDashboard.hpp>
 #include <wpi/math/system/Models.hpp>
+#include <wpi/telemetry/Telemetry.hpp>
 
 #include "Configs.hpp"
 
@@ -63,14 +63,12 @@ void SwerveModule::setDesiredState(wpi::math::SwerveModuleVelocity iDesiredState
 	if (wpi::RobotBase::IsSimulation()) {
 		mDrivingPID->SetSetpoint(mOptimizedState.velocity.value());
 		mTurningPID->SetSetpoint(mOptimizedState.angle.Radians().value());
-		// wpi::SmartDashboard::PutNumber("drivetrain/swerve turning pid output", mTurningPID->Calculate(mTurningMotorSim->GetVelocity()));
-		// mDrivingFlywheelSim->SetInputVoltage(wpi::units::volt_t(
-		//   mDrivingFeedforward->Calculate(wpi::units::meters_per_second_t(mTurningMotorSim->GetVelocity()), wpi::units::meters_per_second_t(mDrivingPID->Calculate(mDrivingMotorSim->GetVelocity())))
-		// ));
-		mTurningFlywheelSim->SetInputVoltage(wpi::units::volt_t(
-				mTurningFeedforward->Calculate(wpi::units::radians_per_second_t(mDrivingMotorSim->GetVelocity()), wpi::units::radians_per_second_t(mTurningPID->Calculate(mTurningMotorSim->GetVelocity())))
-		));
-		// wpi::SmartDashboard::PutNumber("drivetrain/swerve module turning voltage", mTurningFeedforward->Calculate(wpi::units::radians_per_second_t(mDrivingMotorSim->GetVelocity()), wpi::units::radians_per_second_t(mTurningPID->Calculate(mTurningMotorSim->GetVelocity()))).value());
+		wpi::telemetry::Log("drivetrain/swerve turning pid output", mTurningPID->Calculate(mTurningMotorSim->GetVelocity()));
+		// mDrivingFlywheelSim->SetInputVoltage(
+		//   mDrivingFeedforward->Calculate(wpi::units::meters_per_second_t(mTurningMotorSim->GetVelocity()), wpi::units::meters_per_second_t(mDrivingPID->Calculate(mDrivingMotorSim->GetVelocity()))));
+		mTurningFlywheelSim->SetInputVoltage(
+				mTurningFeedforward->Calculate(wpi::units::radians_per_second_t(mDrivingMotorSim->GetVelocity()), wpi::units::radians_per_second_t(mTurningPID->Calculate(mTurningMotorSim->GetVelocity()))));
+		wpi::telemetry::Log("drivetrain/swerve module turning voltage", mTurningFeedforward->Calculate(wpi::units::radians_per_second_t(mDrivingMotorSim->GetVelocity()), wpi::units::radians_per_second_t(mTurningPID->Calculate(mTurningMotorSim->GetVelocity()))), "volts");
 		// mDrivingFlywheelSim->Update(0.02_s);
 		mTurningFlywheelSim->Update(0.02_s);
 		// mDrivingMotorSim->iterate(mDrivingFlywheelSim->GetAngularVelocity().value(), 12, 0.02);
@@ -120,15 +118,14 @@ void SwerveModule::seedEncoder()
 void SwerveModule::refreshModule()
 {
 	mModuleVelocity = wpi::math::SwerveModuleVelocity{wpi::units::meters_per_second_t(mDrivingEncoder->GetVelocity().Get()),
-	                                      wpi::math::Rotation2d(wpi::units::radian_t(mTurningEncoder->GetPosition().Get()))};
+	                                                  wpi::math::Rotation2d(wpi::units::radian_t(mTurningEncoder->GetPosition().Get()))};
 	mModulePosition = wpi::math::SwerveModulePosition{wpi::units::meter_t(mDrivingEncoder->GetPosition().Get()),
-	                                            wpi::math::Rotation2d(wpi::units::radian_t(mTurningEncoder->GetPosition().Get()))};
+	                                                  wpi::math::Rotation2d(wpi::units::radian_t(mTurningEncoder->GetPosition().Get()))};
 }
 
-// void SwerveModule::InitSendable(wpi::util::SendableBuilder& builder)
-// {
-// 	builder.SetSmartDashboardType("swerve/module");
-// 	builder.AddDoubleProperty("turning velocity", [this] { return mTurningEncoder->GetVelocity(); }, nullptr);
-// 	builder.AddDoubleProperty("turning position", [this] { return mTurningEncoder->GetPosition(); }, nullptr);
-// 	builder.AddDoubleProperty("driving velocity", [this] { return mDrivingEncoder->GetVelocity(); }, nullptr);
-// }
+void SwerveModule::LogTo(wpi::telemetry::TelemetryTable& table) const
+{
+	table.Log("turning velocity", wpi::units::radians_per_second_t(mTurningEncoder->GetVelocity().Get()));
+	table.Log("turning position", wpi::units::radian_t(mTurningEncoder->GetPosition().Get()));
+	table.Log("driving velocity", wpi::units::meters_per_second_t(mDrivingEncoder->GetVelocity().Get()));
+}

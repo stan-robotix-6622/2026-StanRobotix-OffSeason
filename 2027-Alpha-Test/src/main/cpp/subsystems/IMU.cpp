@@ -45,11 +45,8 @@ void IMU::setAngleYaw(wpi::units::degree_t iAngle)
 	mIMU->SetYaw(iAngle);
 }
 
-// void IMU::InitSendable(wpi::util::SendableBuilder& builder)
-// {
-// 	builder.SetSmartDashboardType("IMU");
-// 	builder.AddDoubleProperty("rotation rads", [this] { return getRotation2d().Radians().value(); }, [this](double iValue) { setAngleYaw(wpi::units::radian_t(iValue)); });
-// 	builder.AddDoubleProperty("rotation degrees", [this] { return getRotation2d().Degrees().value(); }, [this](double iValue) { setAngleYaw(wpi::units::degree_t(iValue)); });
-// 	builder.AddDoubleProperty("angular velocity rad/sec", [this] { return wpi::units::radians_per_second_t(getYawRate()).value(); }, nullptr);
-// 	builder.AddDoubleProperty("angular velocity deg/sec", [this] { return getYawRate().value(); }, nullptr);
-// }
+void IMU::LogTo(wpi::telemetry::TelemetryTable& table) const
+{
+	table.Log("rotation", mIMU->GetYaw().GetValue());
+	table.Log("angular velocity", mIMU->GetYaw().GetValue());
+}

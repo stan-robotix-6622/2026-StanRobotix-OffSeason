@@ -5,13 +5,11 @@
 #include "subsystems/SubDrivetrain.hpp"
 
 #include <wpi/system/DataLogManager.hpp>
-#include "wpi/driverstation/MatchState.hpp"
-#include "wpi/driverstation/RobotState.hpp"
-#include "wpi/driverstation/Alliance.hpp"
-#include "wpi/driverstation/MatchType.hpp"
+#include <wpi/driverstation/MatchState.hpp>
+#include <wpi/driverstation/Alliance.hpp>
 #include <wpi/framework/RobotBase.hpp>
 #include <wpi/system/Timer.hpp>
-// #include <wpi/smartdashboard/SmartDashboard.hpp>
+#include <wpi/telemetry/Telemetry.hpp>
 // #include <pathplanner/lib/auto/AutoBuilder.h>
 // #include <pathplanner/lib/controllers/PPHolonomicDriveController.h>
 // #include <pathplanner/lib/util/PathPlannerLogging.h>
@@ -56,7 +54,6 @@ SubDrivetrain::SubDrivetrain()
 
 	mIMU = new IMU{};
 	mIMU->reset();
-	// wpi::SmartDashboard::PutData("drivetrain/IMU", mIMU);
 
 	mKinematics = new wpi::math::SwerveDriveKinematics<4>{*mFrontLeftLocation, *mFrontRightLocation, *mBackLeftLocation, *mBackRightLocation};
 	mPoseEstimator = new wpi::math::SwerveDrivePoseEstimator<4>{*mKinematics, mIMU->getRotation2d(), getSwerveModulePositions(), *mStartingRobotPose};
@@ -67,7 +64,6 @@ SubDrivetrain::SubDrivetrain()
 	mPoseEstimator->SetVisionMeasurementStdDevs(*visionMeasurementStdDevs);
 
 	mField2d = new wpi::Field2d{};
-	// wpi::SmartDashboard::PutData("drivetrain/Field2d", mField2d);
 
 	ConfigurePathplanner();
 }
@@ -89,6 +85,12 @@ void SubDrivetrain::Periodic()
 	mCurrentModuleVelocitiesPublisher.Set(getSwerveModuleVelocities());
 	mRotation2dPublisher.Set(mCurrentRotation2d.Degrees());
 	mCurrentPose2dPublisher.Set(mPoseEstimator->GetEstimatedPosition());
+	// wpi::telemetry::Log("drivetrain/Field2d", mField2d);
+	// wpi::telemetry::Log("drivetrain/IMU", mIMU);
+	// wpi::telemetry::Log("drivetrain/fl module", mFrontLeftModule);
+	// wpi::telemetry::Log("drivetrain/fr module", mFrontRightModule);
+	// wpi::telemetry::Log("drivetrain/bl module", mBackLeftModule);
+	// wpi::telemetry::Log("drivetrain/br module", mBackRightModule);
 }
 
 void SubDrivetrain::switchDriveType()
@@ -311,21 +313,19 @@ void SubDrivetrain::modulesXFormation()
 // 	return this->Idle().WithName("PathFollowingCommand");
 // }
 
-// void SubDrivetrain::InitSendable(wpi::util::SendableBuilder& builder)
-// {
-// 	builder.SetSmartDashboardType("SwerveDrive");
+void SubDrivetrain::LogTo(wpi::telemetry::TelemetryTable& table) const
+{
+	table.Log("Front Left Angle", mFrontLeftModule->getModuleVelocity().angle.Radians(), "rads");
+	table.Log("Front Left Velocity", mFrontLeftModule->getModuleVelocity().velocity, "mps");
 
-// 	builder.AddDoubleProperty("Front Left Angle", [this] { return mFrontLeftModule->getModuleVelocity().angle.Radians().value(); }, nullptr);
-// 	builder.AddDoubleProperty("Front Left Velocity", [this] { return mFrontLeftModule->getModuleVelocity().speed.value(); }, nullptr);
+	table.Log("Front Right Angle", mFrontRightModule->getModuleVelocity().angle.Radians(), "rads");
+	table.Log("Front Right Velocity", mFrontRightModule->getModuleVelocity().velocity, "mps");
 
-// 	builder.AddDoubleProperty("Front Right Angle", [this] { return mFrontRightModule->getModuleVelocity().angle.Radians().value(); }, nullptr);
-// 	builder.AddDoubleProperty("Front Right Velocity", [this] { return mFrontRightModule->getModuleVelocity().speed.value(); }, nullptr);
+	table.Log("Back Left Angle", mBackLeftModule->getModuleVelocity().angle.Radians(), "rads");
+	table.Log("Back Left Velocity", mBackLeftModule->getModuleVelocity().velocity, "mps");
 
-// 	builder.AddDoubleProperty("Back Left Angle", [this] { return mBackLeftModule->getModuleVelocity().angle.Radians().value(); }, nullptr);
-// 	builder.AddDoubleProperty("Back Left Velocity", [this] { return mBackLeftModule->getModuleVelocity().speed.value(); }, nullptr);
+	table.Log("Back Right Angle", mBackRightModule->getModuleVelocity().angle.Radians(), "rads");
+	table.Log("Back Right Velocity", mBackRightModule->getModuleVelocity().velocity, "mps");
 
-// 	builder.AddDoubleProperty("Back Right Angle", [this] { return mBackRightModule->getModuleVelocity().angle.Radians().value(); }, nullptr);
-// 	builder.AddDoubleProperty("Back Right Velocity", [this] { return mBackRightModule->getModuleVelocity().speed.value(); }, nullptr);
-
-// 	builder.AddDoubleProperty("Robot Angle", [this] { return getPose().Rotation().Radians().value(); }, nullptr);
-// }
+	table.Log("Robot Angle", mPoseEstimator->GetEstimatedPosition());
+}

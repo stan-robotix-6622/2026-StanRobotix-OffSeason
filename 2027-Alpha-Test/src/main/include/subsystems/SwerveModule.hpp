@@ -9,23 +9,21 @@
 #include <wpi/math/controller/SimpleMotorFeedforward.hpp>
 #include <wpi/math/kinematics/SwerveModulePosition.hpp>
 #include <wpi/math/kinematics/SwerveModuleVelocity.hpp>
-#include <wpi/simulation/FlywheelSim.hpp>
 #include <wpi/math/system/DCMotor.hpp>
+#include <wpi/simulation/FlywheelSim.hpp>
+#include <wpi/telemetry/TelemetryLoggable.hpp>
 #include <rev/sim/SparkMaxSim.h>
 #include <rev/SparkAbsoluteEncoder.h>
 #include <rev/SparkClosedLoopController.h>
 #include <rev/SparkMax.h>
 #include <rev/SparkRelativeEncoder.h>
-// #include <wpi/sendable/Sendable.h>
-// #include <wpi/sendable/SendableBuilder.h>
 
 #include <wpi/units/angle.hpp>
 #include <wpi/units/angular_velocity.hpp>
 #include <wpi/units/velocity.hpp>
 #include <wpi/units/voltage.hpp>
 
-// class SwerveModule : public wpi::util::Sendable {
-class SwerveModule {
+class SwerveModule : public wpi::telemetry::TelemetryLoggable {
  public:
 	SwerveModule(int iDrivingMotorID, int iTurningMotorID, bool iDrivingInveryed = false, bool iTurningInverted = true);
 
@@ -34,7 +32,8 @@ class SwerveModule {
 
 	wpi::units::radians_per_second_t getTurningVelocity();
 
-	// void InitSendable(wpi::util::SendableBuilder& builder) override;
+	std::string_view GetTelemetryType() const override { return "SwerveModule"; }
+	void LogTo(wpi::telemetry::TelemetryTable& table) const override;
 
 	void setDesiredState(wpi::math::SwerveModuleVelocity iDesiredState);
 	void setDesiredHeading(wpi::math::Rotation2d iDesiredHeading);
