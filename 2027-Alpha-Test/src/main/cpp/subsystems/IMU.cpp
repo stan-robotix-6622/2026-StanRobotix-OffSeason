@@ -8,44 +8,41 @@
 
 IMU::IMU()
 {
-	// mIMU = new ctre::phoenix6::hardware::Pigeon2{CANid::kIMUPigeonID};
-	// mSimIMU = &mIMU->GetSimState();
+	mIMU = new ctre::phoenix6::hardware::Pigeon2{CANid::kIMUPigeonID, ctre::phoenix6::CANBus{wpi::CANPort::CAN_D0}};
+	mSimIMU = &mIMU->GetSimState();
 }
 
 void IMU::advanceSimulation(wpi::units::radians_per_second_t iYawVelocity)
 {
-	// mSimIMU->SetAngularVelocityX(0_rad_per_s);
-	// mSimIMU->SetAngularVelocityY(0_rad_per_s);
-	// mSimIMU->AddYaw(iYawVelocity * 0.02_s);
-	// mSimIMU->SetAngularVelocityZ(iYawVelocity);
+	mSimIMU->SetAngularVelocityX(0_rad_per_s);
+	mSimIMU->SetAngularVelocityY(0_rad_per_s);
+	mSimIMU->AddYaw(iYawVelocity * 0.02_s);
+	mSimIMU->SetAngularVelocityZ(iYawVelocity);
 }
 
 wpi::math::Rotation2d IMU::getRotation2d()
 {
-	return wpi::math::Rotation2d{0_deg};
-	// return mIMU->GetRotation2d();
+	return mIMU->GetRotation2d();
 }
 
 wpi::units::degree_t IMU::getAngleYaw()
 {
-	return 0_deg;
-	// return mIMU->GetYaw().GetValue();
+	return mIMU->GetYaw().GetValue();
 }
 
 wpi::units::degrees_per_second_t IMU::getYawRate()
 {
-	return 0_deg_per_s;
-	// return mIMU->GetAngularVelocityZWorld().GetValue();
+	return mIMU->GetAngularVelocityZWorld().GetValue();
 }
 
 void IMU::reset()
 {
-	// mIMU->Reset();
+	mIMU->Reset();
 }
 
 void IMU::setAngleYaw(wpi::units::degree_t iAngle)
 {
-	// mIMU->SetYaw(iAngle);
+	mIMU->SetYaw(iAngle);
 }
 
 // void IMU::InitSendable(wpi::util::SendableBuilder& builder)

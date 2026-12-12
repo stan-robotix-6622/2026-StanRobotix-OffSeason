@@ -4,8 +4,8 @@
 
 #pragma once
 
-// #include <ctre/phoenix6/Pigeon2.hpp>
-// #include <ctre/phoenix6/sim/Pigeon2SimState.hpp>
+#include <ctre/phoenix6/Pigeon2.hpp>
+#include <ctre/phoenix6/sim/Pigeon2SimState.hpp>
 #include <wpi/math/geometry/Rotation2d.hpp>
 // #include <wpi/sendable/Sendable.h>
 // #include <wpi/sendable/SendableBuilder.h>
@@ -30,6 +30,6 @@ class IMU {
 	// void InitSendable(wpi::util::SendableBuilder& builder) override;
 
  private:
-	// ctre::phoenix6::hardware::Pigeon2* mIMU;
-	// ctre::phoenix6::sim::Pigeon2SimState* mSimIMU;
+	ctre::phoenix6::hardware::Pigeon2* mIMU;
+	ctre::phoenix6::sim::Pigeon2SimState* mSimIMU;
 };
