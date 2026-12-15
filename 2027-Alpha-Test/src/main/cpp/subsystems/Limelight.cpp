@@ -8,8 +8,9 @@
 
 Limelight::Limelight(std::string_view iName)
 {
-	mLimelight = new limelight::Limelight{iName};
-	mNTLimelightTable = inst.GetTable("SmartDashboard/" + mName);
+	mName = iName;
+	mLimelight = new limelight::Limelight{mName};
+	mNTLimelightTable = inst.GetTable("Telemetry/" + mName);
 	mPoseEstimatorPublisher = mNTLimelightTable->GetStructTopic<wpi::math::Pose2d>("Pose Estimator").Publish();
 }
 
