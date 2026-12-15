@@ -63,12 +63,12 @@ void SwerveModule::setDesiredState(wpi::math::SwerveModuleVelocity iDesiredState
 	if (wpi::RobotBase::IsSimulation()) {
 		mDrivingPID->SetSetpoint(mOptimizedState.velocity.value());
 		mTurningPID->SetSetpoint(mOptimizedState.angle.Radians().value());
-		wpi::telemetry::Log("drivetrain/swerve turning pid output", mTurningPID->Calculate(mTurningMotorSim->GetVelocity()));
+		wpi::telemetry::Log("Swerve/turning pid output", mTurningPID->Calculate(mTurningMotorSim->GetVelocity()));
 		// mDrivingFlywheelSim->SetInputVoltage(
 		//   mDrivingFeedforward->Calculate(wpi::units::meters_per_second_t(mTurningMotorSim->GetVelocity()), wpi::units::meters_per_second_t(mDrivingPID->Calculate(mDrivingMotorSim->GetVelocity()))));
 		mTurningFlywheelSim->SetInputVoltage(
 				mTurningFeedforward->Calculate(wpi::units::radians_per_second_t(mDrivingMotorSim->GetVelocity()), wpi::units::radians_per_second_t(mTurningPID->Calculate(mTurningMotorSim->GetVelocity()))));
-		wpi::telemetry::Log("drivetrain/swerve module turning voltage", mTurningFeedforward->Calculate(wpi::units::radians_per_second_t(mDrivingMotorSim->GetVelocity()), wpi::units::radians_per_second_t(mTurningPID->Calculate(mTurningMotorSim->GetVelocity()))), "volts");
+		wpi::telemetry::Log("Swerve/module turning voltage", mTurningFeedforward->Calculate(wpi::units::radians_per_second_t(mDrivingMotorSim->GetVelocity()), wpi::units::radians_per_second_t(mTurningPID->Calculate(mTurningMotorSim->GetVelocity()))), "volts");
 		// mDrivingFlywheelSim->Update(0.02_s);
 		mTurningFlywheelSim->Update(0.02_s);
 		// mDrivingMotorSim->iterate(mDrivingFlywheelSim->GetAngularVelocity().value(), 12, 0.02);

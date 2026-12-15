@@ -15,12 +15,14 @@ RobotContainer::RobotContainer()
 
   mDrivetrain = new SubDrivetrain{};
 
+  wpi::telemetry::Log("DrivetrainBase", *mDrivetrain); // Log the drivetrain once for it to show up on startup
+
   mDrivetrain->SetDefaultCommand(mDrivetrain->Run([this] {mDrivetrain->driveFieldRelative(
     mDriverController->GetLeftX(),
     mDriverController->GetLeftY(),
     mDriverController->GetRightX(),
     1 - mDriverController->GetRightTrigger());
-    // wpi::telemetry::Log("drivetrain", mDrivetrain);
+    wpi::telemetry::Log("DrivetrainBase", *mDrivetrain); // Log the drivetrain every running iteration
   }));
 
   ConfigureBindings();

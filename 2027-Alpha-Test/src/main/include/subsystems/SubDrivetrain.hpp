@@ -73,8 +73,7 @@ class SubDrivetrain : public wpi::cmd::SubsystemBase {
 	wpi::math::Translation2d* mBackRightLocation;
 
 	wpi::nt::NetworkTableInstance inst = wpi::nt::NetworkTableInstance::GetDefault();
-	std::shared_ptr<wpi::nt::NetworkTable> mNTDrivetrainTable = inst.GetTable("telemetry/drivetrain");
-	std::shared_ptr<wpi::nt::NetworkTable> mNTSwervePIDTable = inst.GetTable("telemetry/swerve");
+	std::shared_ptr<wpi::nt::NetworkTable> mNTDrivetrainTable = inst.GetTable("Telemetry/Drivetrain");
 
 	wpi::nt::StructArrayPublisher<wpi::math::SwerveModuleVelocity> mCurrentModuleVelocitiesPublisher;
 	wpi::nt::StructPublisher<wpi::math::ChassisVelocities> mCurrentChassisVelocityPublisher;

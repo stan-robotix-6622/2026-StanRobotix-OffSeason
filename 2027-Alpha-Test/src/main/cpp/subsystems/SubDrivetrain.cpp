@@ -85,12 +85,12 @@ void SubDrivetrain::Periodic()
 	mCurrentModuleVelocitiesPublisher.Set(getSwerveModuleVelocities());
 	mRotation2dPublisher.Set(mCurrentRotation2d.Degrees());
 	mCurrentPose2dPublisher.Set(mPoseEstimator->GetEstimatedPosition());
-	// wpi::telemetry::Log("drivetrain/Field2d", mField2d);
-	// wpi::telemetry::Log("drivetrain/IMU", mIMU);
-	// wpi::telemetry::Log("drivetrain/fl module", mFrontLeftModule);
-	// wpi::telemetry::Log("drivetrain/fr module", mFrontRightModule);
-	// wpi::telemetry::Log("drivetrain/bl module", mBackLeftModule);
-	// wpi::telemetry::Log("drivetrain/br module", mBackRightModule);
+	wpi::telemetry::Log("Drivetrain/Field2d", *mField2d);
+	wpi::telemetry::Log("Drivetrain/IMU", *mIMU);
+	wpi::telemetry::Log("Drivetrain/fl module", *mFrontLeftModule);
+	wpi::telemetry::Log("Drivetrain/fr module", *mFrontRightModule);
+	wpi::telemetry::Log("Drivetrain/bl module", *mBackLeftModule);
+	wpi::telemetry::Log("Drivetrain/br module", *mBackRightModule);
 }
 
 void SubDrivetrain::switchDriveType()
