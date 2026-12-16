@@ -188,7 +188,7 @@ namespace LimelightConstants
 {
 	inline constexpr bool kUseMegaTag2 = true;
 
-	inline constexpr std::string_view kName = "limelight";
+	inline constexpr std::string_view kName = "Limelight";
 
 	inline constexpr wpi::units::meter_t kForward = 13.6875_in;
 	inline constexpr wpi::units::meter_t kRight = -11.875_in;

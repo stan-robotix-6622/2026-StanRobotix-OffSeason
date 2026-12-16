@@ -5,9 +5,7 @@
 #pragma once
 
 #include <wpi/math/geometry/Pose2d.hpp>
-#include <wpi/nt/NetworkTable.hpp>
-#include <wpi/nt/NetworkTableInstance.hpp>
-#include <wpi/nt/StructTopic.hpp>
+#include <wpi/telemetry/TelemetryTable.hpp>
 
 #include <memory>
 #include <string>
@@ -31,7 +29,6 @@ class Limelight {
 	bool mRejectCameraUpdate;
 
 	std::string mName;
-	wpi::nt::NetworkTableInstance inst = wpi::nt::NetworkTableInstance::GetDefault();
-	std::shared_ptr<wpi::nt::NetworkTable> mNTLimelightTable;
-	wpi::nt::StructPublisher<wpi::math::Pose2d> mPoseEstimatorPublisher;
+
+	wpi::telemetry::TelemetryTable* mTelemetry;
 };

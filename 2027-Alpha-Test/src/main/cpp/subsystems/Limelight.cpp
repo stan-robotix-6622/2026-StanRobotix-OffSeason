@@ -4,14 +4,16 @@
 
 #include "subsystems/Limelight.hpp"
 
+#include <wpi/telemetry/Telemetry.hpp>
+
 #include "Constants.hpp"
 
 Limelight::Limelight(std::string_view iName)
 {
+	mTelemetry = &wpi::telemetry::GetTable(iName);
+
 	mName = iName;
 	mLimelight = new limelight::Limelight{mName};
-	mNTLimelightTable = inst.GetTable("Telemetry/" + mName);
-	mPoseEstimatorPublisher = mNTLimelightTable->GetStructTopic<wpi::math::Pose2d>("Pose Estimator").Publish();
 }
 
 std::optional<wpi::math::Pose2d> Limelight::getPoseEstimation(wpi::math::Pose2d iCurrentRobotPose, wpi::units::radians_per_second_t iRobotRotationalVelocity, bool iMegaTag2)
@@ -45,7 +47,7 @@ std::optional<wpi::math::Pose2d> Limelight::getPoseEstimation(wpi::math::Pose2d 
 
 	// if (!mRejectCameraUpdate) {
 	// 	// limelight::PrintPoseEstimate(mLimelightPoseEstimate);
-	// 	mPoseEstimatorPublisher.Set(mLimelightPoseEstimate.pose);
+	// 	mTelemetry->Log("Pose Estimation", mLimelightPoseEstimate.pose);
 	// 	return mLimelightPoseEstimate.pose;
 	// }
 	return {};
