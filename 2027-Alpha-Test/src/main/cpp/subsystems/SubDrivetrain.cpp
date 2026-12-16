@@ -76,7 +76,7 @@ void SubDrivetrain::Periodic()
 	mTelemetry->Log("Current ChassisVelocities", getRobotRelativeSpeeds());
 	mTelemetry->Log("Current SwerveModuleVelocities", getSwerveModuleVelocities());
 	mTelemetry->Log("Current Rotation2d", mIMU->getRotation2d());
-	mTelemetry->Log("Current Pose2d", mPoseEstimator->GetEstimatedPosition());
+	mTelemetry->Log("Current Pose2d", getPose());
 	mTelemetry->Log("Field2d", *mField2d);
 	mTelemetry->Log("IMU", *mIMU);
 	mTelemetry->Log("fl module", *mFrontLeftModule);
@@ -151,20 +151,20 @@ void SubDrivetrain::refreshSwerveModules()
 	mBackRightModule->refreshModule();
 }
 
-wpi::util::array<wpi::math::SwerveModuleVelocity, 4> SubDrivetrain::getSwerveModuleVelocities()
+wpi::util::array<wpi::math::SwerveModuleVelocity, 4> SubDrivetrain::getSwerveModuleVelocities() const
 {
 	return wpi::util::array<wpi::math::SwerveModuleVelocity, 4>{mFrontLeftModule->getModuleVelocity(),
-	                                             mFrontRightModule->getModuleVelocity(),
-	                                             mBackLeftModule->getModuleVelocity(),
-	                                             mBackRightModule->getModuleVelocity()};
+	                                                            mFrontRightModule->getModuleVelocity(),
+	                                                            mBackLeftModule->getModuleVelocity(),
+	                                                            mBackRightModule->getModuleVelocity()};
 }
 
-wpi::util::array<wpi::math::SwerveModulePosition, 4> SubDrivetrain::getSwerveModulePositions()
+wpi::util::array<wpi::math::SwerveModulePosition, 4> SubDrivetrain::getSwerveModulePositions() const
 {
 	return wpi::util::array<wpi::math::SwerveModulePosition, 4>{mFrontLeftModule->getModulePosition(),
-	                                                mFrontRightModule->getModulePosition(),
-	                                                mBackLeftModule->getModulePosition(),
-	                                                mBackRightModule->getModulePosition()};
+	                                                            mFrontRightModule->getModulePosition(),
+	                                                            mBackLeftModule->getModulePosition(),
+	                                                            mBackRightModule->getModulePosition()};
 }
 
 // wpi::cmd::CommandPtr SubDrivetrain::getDriveCommand(std::function<double()> iXSupplier,
@@ -248,7 +248,7 @@ void SubDrivetrain::mesureSwerveFeedforward(wpi::units::volt_t iDrivingVoltage, 
 	// wpi::SmartDashboard::PutNumber("drivetrain/Driving Velocity", mFrontLeftModule->getModuleVelocity().speed.value());
 }
 
-wpi::math::Pose2d SubDrivetrain::getPose()
+wpi::math::Pose2d SubDrivetrain::getPose() const
 {
 	return mPoseEstimator->GetEstimatedPosition();
 }
@@ -269,16 +269,14 @@ IMU* SubDrivetrain::getIMU()
 	return mIMU;
 }
 
-wpi::math::ChassisVelocities SubDrivetrain::getRobotRelativeSpeeds()
+wpi::math::ChassisVelocities SubDrivetrain::getRobotRelativeSpeeds() const
 {
-	mCurrentChassisVelocity = mKinematics->ToChassisVelocities(getSwerveModuleVelocities());
-	return mCurrentChassisVelocity;
+	return mKinematics->ToChassisVelocities(getSwerveModuleVelocities());
 }
 
-wpi::math::ChassisVelocities SubDrivetrain::getFieldRelativeSpeeds()
+wpi::math::ChassisVelocities SubDrivetrain::getFieldRelativeSpeeds() const
 {
-	mCurrentChassisVelocity = mKinematics->ToChassisVelocities(getSwerveModuleVelocities());
-	return mCurrentChassisVelocity.ToFieldRelative(getPose().Rotation());
+	return mKinematics->ToChassisVelocities(getSwerveModuleVelocities()).ToFieldRelative(getPose().Rotation());
 }
 
 void SubDrivetrain::driveRobotRelative(wpi::math::ChassisVelocities iDesiredChassisVelocity)
@@ -319,5 +317,5 @@ void SubDrivetrain::LogTo(wpi::telemetry::TelemetryTable& table) const
 	table.Log("Back Right Angle", mBackRightModule->getModuleVelocity().angle.Radians(), "rads");
 	table.Log("Back Right Velocity", mBackRightModule->getModuleVelocity().velocity, "mps");
 
-	table.Log("Robot Angle", mPoseEstimator->GetEstimatedPosition());
+	table.Log("Robot Angle", getPose());
 }

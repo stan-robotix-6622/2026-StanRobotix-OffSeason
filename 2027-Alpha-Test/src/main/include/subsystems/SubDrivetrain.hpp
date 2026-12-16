@@ -39,25 +39,25 @@ class SubDrivetrain : public wpi::cmd::SubsystemBase {
 
 	void setSwerveModuleVelocities(wpi::util::array<wpi::math::SwerveModuleVelocity, 4>);
 	void refreshSwerveModules();
-	wpi::util::array<wpi::math::SwerveModuleVelocity, 4> getSwerveModuleVelocities();
-	wpi::util::array<wpi::math::SwerveModulePosition, 4> getSwerveModulePositions();
+	wpi::util::array<wpi::math::SwerveModuleVelocity, 4> getSwerveModuleVelocities() const;
+	wpi::util::array<wpi::math::SwerveModulePosition, 4> getSwerveModulePositions() const;
+
+	wpi::math::ChassisVelocities getRobotRelativeSpeeds() const;
+	wpi::math::ChassisVelocities getFieldRelativeSpeeds() const;
 
 	// wpi::cmd::CommandPtr getFollowPathCommand(std::string iPathName);
-
-	wpi::math::ChassisVelocities getRobotRelativeSpeeds();
-	wpi::math::ChassisVelocities getFieldRelativeSpeeds();
 	// wpi::cmd::CommandPtr getDriveCommand(std::function<double()> iXSupplier,
 	// 																 std::function<double()> iYSupplier,
 	// 																 std::function<double()> i0Supplier,
 	// 																 std::function<double()> iSpeedModulationSupplier,
 	// 																 bool iFieldRelative);
+
 	void driveFieldRelative(float iX, float iY, float i0, double iSpeedModulation);
 	void driveRobotRelative(wpi::math::ChassisVelocities iSpeeds);
 	void modulesXFormation();
 	void switchDriveType();
 
-	wpi::math::Pose2d getPose();
-	wpi::math::Translation2d getTranslationToHub();
+	wpi::math::Pose2d getPose() const;
 	void resetPose(wpi::math::Pose2d iRobotPose);
 
 	void resetIMU(wpi::units::degree_t iAngle);
