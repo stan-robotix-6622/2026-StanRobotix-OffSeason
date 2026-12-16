@@ -130,12 +130,12 @@ wpi::units::radians_per_second_t SwerveModule::getTurningVelocity() const
 
 wpi::units::meter_t SwerveModule::getDrivingPosition() const
 {
-	return mDrivingEncoder->GetPosition().Get() * ModuleConstants::kWheelPerimeter / ModuleConstants::kDrivingGearRatio;
+	return ModuleConstants::kWheelPerimeter * mDrivingEncoder->GetPosition().Get() / ModuleConstants::kDrivingGearRatio;
 }
 
 wpi::units::meters_per_second_t SwerveModule::getDrivingVelocity() const
 {
-	return mDrivingEncoder->GetVelocity().Get() * (ModuleConstants::kWheelPerimeter / 1_s) / ModuleConstants::kDrivingGearRatio ;
+	return ModuleConstants::kWheelPerimeter * (mDrivingEncoder->GetVelocity().Get() / 1_s) / ModuleConstants::kDrivingGearRatio ;
 }
 
 void SwerveModule::seedEncoder()
