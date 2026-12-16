@@ -110,9 +110,6 @@ namespace ModuleConstants
 	inline constexpr wpi::units::meter_t kWheelPerimeter = kWheelRadius * 2 * std::numbers::pi; // in meters (diametre in inches * convertion to meters * pi)
 	inline constexpr wpi::units::radians_per_second_t kTurningWheelFreeSpeedRadps = 24.260_rad_per_s;
 	inline constexpr wpi::units::meters_per_second_t kDriveWheelMaxFreeSpeed = 4.9180_mps;
-
-	inline constexpr double kDrivingFactor = ModuleConstants::kWheelPerimeter.value() / kDrivingGearRatio;
-	inline constexpr double kTurningFactor = 2 * std::numbers::pi / kTurningGearRatio;
  
 	inline constexpr rev::spark::SparkLowLevel::ControlType kDrivingClosedLoopControlType = rev::spark::SparkLowLevel::ControlType::kVelocity;
 	inline constexpr rev::spark::SparkLowLevel::ControlType kTurningClosedLoopControlType = rev::spark::SparkLowLevel::ControlType::kPosition;

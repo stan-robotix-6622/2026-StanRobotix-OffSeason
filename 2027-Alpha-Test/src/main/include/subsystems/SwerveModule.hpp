@@ -30,8 +30,6 @@ class SwerveModule : public wpi::telemetry::TelemetryLoggable {
 	wpi::math::SwerveModulePosition getModulePosition();
 	wpi::math::SwerveModuleVelocity getModuleVelocity();
 
-	wpi::units::radians_per_second_t getTurningVelocity();
-
 	std::string_view GetTelemetryType() const override { return "SwerveModule"; }
 	void LogTo(wpi::telemetry::TelemetryTable& table) const override;
 
@@ -45,6 +43,13 @@ class SwerveModule : public wpi::telemetry::TelemetryLoggable {
 	void refreshModule();
 
  private:
+
+	wpi::math::Rotation2d getTurningRotation() const;
+	wpi::units::radian_t getTurningPosition() const;
+	wpi::units::radians_per_second_t getTurningVelocity() const;
+	wpi::units::meter_t getDrivingPosition() const;
+	wpi::units::meters_per_second_t getDrivingVelocity() const;
+
 	rev::spark::SparkMax* mDrivingMotor;
 	rev::spark::SparkMax* mTurningMotor;
 
