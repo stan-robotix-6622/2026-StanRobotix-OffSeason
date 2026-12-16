@@ -33,15 +33,7 @@ SubDrivetrain::SubDrivetrain()
 	mBackLeftModule = new SwerveModule{CANid::kBackLeftMotorID, CANid::kBackLeftMotor550ID, true};
 	mBackRightModule = new SwerveModule{CANid::kBackRightMotorID, CANid::kBackRightMotor550ID, true};
 
-	mCurrentModuleVelocitiesPublisher = mNTDrivetrainTable->GetStructArrayTopic<wpi::math::SwerveModuleVelocity>("Current SwerveModuleVelocities").Publish();
-	mCurrentChassisVelocityPublisher = mNTDrivetrainTable->GetStructTopic<wpi::math::ChassisVelocities>("Current wpi::math::ChassisVelocities").Publish();
-	mDesiredModuleVelocitiesPublisher = mNTDrivetrainTable->GetStructArrayTopic<wpi::math::SwerveModuleVelocity>("Desired SwerveModuleVelocities").Publish();
-	mDesiredChassisVelocityPublisher = mNTDrivetrainTable->GetStructTopic<wpi::math::ChassisVelocities>("Desired wpi::math::ChassisVelocities").Publish();
-	mRotation2dPublisher = mNTDrivetrainTable->GetStructTopic<wpi::math::Rotation2d>("Current wpi::math::Rotation2d").Publish();
-	mCurrentPose2dPublisher = mNTDrivetrainTable->GetStructTopic<wpi::math::Pose2d>("Current wpi::math::Pose2d").Publish();
-	mTargetPose2dPublisher = mNTDrivetrainTable->GetStructTopic<wpi::math::Pose2d>("Target wpi::math::Pose2d").Publish();
-	mTranslationToHubPublisher = mNTDrivetrainTable->GetStructTopic<wpi::math::Translation2d>("Translation to Hub").Publish();
-	mRotationToHubPublisher = mNTDrivetrainTable->GetStructTopic<wpi::math::Rotation2d>("Rotation to Hub").Publish();
+	mTelemetry = &wpi::telemetry::GetTable("Drivetrain");
 
 	mLimelight = new Limelight{LimelightConstants::kName};
 	mLimelight->setCameraPosition(
@@ -81,16 +73,16 @@ void SubDrivetrain::Periodic()
 	}
 
 	// Publication de valeurs sur le NetworkTables
-	mCurrentChassisVelocityPublisher.Set(getRobotRelativeSpeeds());
-	mCurrentModuleVelocitiesPublisher.Set(getSwerveModuleVelocities());
-	mRotation2dPublisher.Set(mCurrentRotation2d.Degrees());
-	mCurrentPose2dPublisher.Set(mPoseEstimator->GetEstimatedPosition());
-	wpi::telemetry::Log("Drivetrain/Field2d", *mField2d);
-	wpi::telemetry::Log("Drivetrain/IMU", *mIMU);
-	wpi::telemetry::Log("Drivetrain/fl module", *mFrontLeftModule);
-	wpi::telemetry::Log("Drivetrain/fr module", *mFrontRightModule);
-	wpi::telemetry::Log("Drivetrain/bl module", *mBackLeftModule);
-	wpi::telemetry::Log("Drivetrain/br module", *mBackRightModule);
+	mTelemetry->Log("Current ChassisVelocities", getRobotRelativeSpeeds());
+	mTelemetry->Log("Current SwerveModuleVelocities", getSwerveModuleVelocities());
+	mTelemetry->Log("Current Rotation2d", mIMU->getRotation2d());
+	mTelemetry->Log("Current Pose2d", mPoseEstimator->GetEstimatedPosition());
+	mTelemetry->Log("Field2d", *mField2d);
+	mTelemetry->Log("IMU", *mIMU);
+	mTelemetry->Log("fl module", *mFrontLeftModule);
+	mTelemetry->Log("fr module", *mFrontRightModule);
+	mTelemetry->Log("bl module", *mBackLeftModule);
+	mTelemetry->Log("br module", *mBackRightModule);
 }
 
 void SubDrivetrain::switchDriveType()
@@ -204,8 +196,8 @@ wpi::util::array<wpi::math::SwerveModulePosition, 4> SubDrivetrain::getSwerveMod
 // 	mDesiredSwerveStates = mKinematics->ToSwerveModuleVelocities(mDesiredChassisVelocity); // The array has in order: fl, fr, bl, br
 // 	mDesiredSwerveStates = mKinematics->DesaturateWheelVelocities(mDesiredSwerveStates, DrivetrainConstants::kAttainableSpeed);
 
-// 	mDesiredChassisVelocityPublisher.Set(mDesiredChassisVelocity);
-// 	mDesiredModuleVelocitiesPublisher.Set(mDesiredSwerveStates);
+// 	mTelemetry->Log("Desired ChassisVelocities", mDesiredChassisVelocity);
+// 	mTelemetry->Log("Desired SwerveModuleVelocities", mDesiredSwerveStates);
 
 // 	setSwerveModuleVelocities(mDesiredSwerveStates);}).WithName("DriveCommand");
 // }
@@ -234,8 +226,8 @@ void SubDrivetrain::driveFieldRelative(float iX, float iY, float i0, double iSpe
 	mDesiredSwerveStates = mKinematics->ToSwerveModuleVelocities(mDesiredChassisVelocity); // The array has in order: fl, fr, bl, br
 	mDesiredSwerveStates = mKinematics->DesaturateWheelVelocities(mDesiredSwerveStates, DrivetrainConstants::kAttainableSpeed);
 
-	mDesiredChassisVelocityPublisher.Set(mDesiredChassisVelocity);
-	mDesiredModuleVelocitiesPublisher.Set(mDesiredSwerveStates);
+	mTelemetry->Log("Desired ChassisVelocities", mDesiredChassisVelocity);
+	mTelemetry->Log("Desired SwerveModuleVelocities", mDesiredSwerveStates);
 
 	setSwerveModuleVelocities(mDesiredSwerveStates);
 }

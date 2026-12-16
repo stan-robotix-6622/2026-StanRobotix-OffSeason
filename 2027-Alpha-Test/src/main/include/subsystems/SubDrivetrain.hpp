@@ -12,10 +12,7 @@
 #include <wpi/math/kinematics/SwerveDriveOdometry.hpp>
 #include <wpi/smartdashboard/Field2d.hpp>
 #include <wpi/commands2/SubsystemBase.hpp>
-#include <wpi/nt/NetworkTable.hpp>
-#include <wpi/nt/NetworkTableInstance.hpp>
-#include <wpi/nt/StructArrayTopic.hpp>
-#include <wpi/nt/StructTopic.hpp>
+#include <wpi/telemetry/TelemetryTable.hpp>
 
 #include <memory>
 #include <string>
@@ -72,18 +69,7 @@ class SubDrivetrain : public wpi::cmd::SubsystemBase {
 	wpi::math::Translation2d* mBackLeftLocation;
 	wpi::math::Translation2d* mBackRightLocation;
 
-	wpi::nt::NetworkTableInstance inst = wpi::nt::NetworkTableInstance::GetDefault();
-	std::shared_ptr<wpi::nt::NetworkTable> mNTDrivetrainTable = inst.GetTable("Telemetry/Drivetrain");
-
-	wpi::nt::StructArrayPublisher<wpi::math::SwerveModuleVelocity> mCurrentModuleVelocitiesPublisher;
-	wpi::nt::StructPublisher<wpi::math::ChassisVelocities> mCurrentChassisVelocityPublisher;
-	wpi::nt::StructArrayPublisher<wpi::math::SwerveModuleVelocity> mDesiredModuleVelocitiesPublisher;
-	wpi::nt::StructPublisher<wpi::math::ChassisVelocities> mDesiredChassisVelocityPublisher;
-	wpi::nt::StructPublisher<wpi::math::Rotation2d> mRotation2dPublisher;
-	wpi::nt::StructPublisher<wpi::math::Pose2d> mCurrentPose2dPublisher;
-	wpi::nt::StructPublisher<wpi::math::Pose2d> mTargetPose2dPublisher;
-	wpi::nt::StructPublisher<wpi::math::Translation2d> mTranslationToHubPublisher;
-	wpi::nt::StructPublisher<wpi::math::Rotation2d> mRotationToHubPublisher;
+	wpi::telemetry::TelemetryTable* mTelemetry;
 
 	SwerveModule* mFrontLeftModule;
 	SwerveModule* mFrontRightModule;
