@@ -75,7 +75,7 @@ namespace PathPlannerConstants
 	inline constexpr double kIRotation = 0.0;
 	inline constexpr double kDRotation = 0.0;
 
-	inline constexpr wpi::units::meters_per_second_t kMaxVelocity = .3_mps;
+	inline constexpr wpi::units::meters_per_second_t kMaxVelocity = 0.3_mps;
 	inline constexpr wpi::units::meters_per_second_squared_t kMaxAcceleration = 0.3_mps_sq;
 	inline constexpr wpi::units::degrees_per_second_t kMaxAngularVelocity = 36.0_deg_per_s;
 	inline constexpr wpi::units::degrees_per_second_squared_t kMaxAngularAcceleration = 72.0_deg_per_s_sq;
@@ -97,17 +97,17 @@ namespace ChassisConstants
 	inline constexpr wpi::math::Translation2d kBackRightTranslation = wpi::math::Translation2d{-(kRobotLength / 2 - kModuleCornerOffset), -(kRobotWidth / 2 - kModuleCornerOffset)};
 
 	inline constexpr wpi::units::kilogram_t kRobotMass = 60_kg;
-	inline constexpr wpi::units::kilogram_square_meter_t kRobotMOI = 6_kg_sq_m;
-	inline constexpr wpi::units::kilogram_square_meter_t kModuleMOI = 0.0003917128_kg_sq_m; // 1.33855 lb*in^2
+	inline constexpr wpi::units::kilogram_square_meter_t kRobotMOI = (kRobotMass * (kRobotWidth * kRobotWidth + kRobotLength * kRobotLength)) / 10 ; // Estimated : ~5,8kg * m ^ 2
+	inline constexpr wpi::units::kilogram_square_meter_t kModuleMOI = 1.33855_lb_sq_in; // Estimated from CAD file
 }
 
 namespace ModuleConstants
 {
-	inline constexpr double kDrivingGearRatio = 4.71;                                      // 4.71 rotations of the motor for 1 rotation of the ouput
-	inline constexpr double kTurningGearRatio = 9424 / 203;                                // 9424 rotations of the motor for 203 rotations of the output
-	inline constexpr wpi::units::volt_t kNominalVoltage = 12_V;                                 // The voltage at which the max speeds are mesured
-	inline constexpr wpi::units::meter_t kWheelRadius = 1.341628_in;                            // The radius of REV's plastic wheels, masured with the wheelCaracterizationCommand
-	inline constexpr wpi::units::meter_t kWheelPerimeter = kWheelRadius * 2 * std::numbers::pi; // in meters (diametre in inches * convertion to meters * pi)
+	inline constexpr double kDrivingGearRatio = 471 / 100;           // 471 rotations of the motor for 100 rotation of the ouput
+	inline constexpr double kTurningGearRatio = 9424 / 203;          // 9424 rotations of the motor for 203 rotations of the output
+	inline constexpr wpi::units::volt_t kNominalVoltage = 12_V;      // The voltage at which the max speeds are mesured
+	inline constexpr wpi::units::meter_t kWheelRadius = 1.341628_in; // The radius of the wheels, masured with the wheelCaracterizationCommand
+	inline constexpr wpi::units::meter_t kWheelPerimeter = kWheelRadius * 2 * std::numbers::pi;
 	inline constexpr wpi::units::radians_per_second_t kTurningWheelFreeSpeedRadps = 24.260_rad_per_s;
 	inline constexpr wpi::units::meters_per_second_t kDriveWheelMaxFreeSpeed = 4.9180_mps;
  
@@ -137,8 +137,8 @@ namespace ModuleConstants
 	{
 		inline constexpr double kRPMtoRPSFactor = 60;
 
-		inline constexpr wpi::units::revolutions_per_minute_t kTurningCruiseVelocity = 2_rad_per_s * std::numbers::pi;
-		inline constexpr wpi::units::revolutions_per_minute_per_second_t kTurningMaxAcceleration = 4_rad_per_s_sq * std::numbers::pi;
+		inline constexpr wpi::units::revolutions_per_minute_t kTurningCruiseVelocity = 2_rad_per_s * std::numbers::pi;                // The max speed the robot should try to achieve
+		inline constexpr wpi::units::revolutions_per_minute_per_second_t kTurningMaxAcceleration = 4_rad_per_s_sq * std::numbers::pi; // The max acceleration the robot should try to achieve
 
 		inline constexpr rev::spark::SparkBaseConfig::IdleMode kDrivingIdleMode = rev::spark::SparkBaseConfig::IdleMode::kBrake;
 		inline constexpr rev::spark::SparkBaseConfig::IdleMode kTurningIdleMode = rev::spark::SparkBaseConfig::IdleMode::kCoast;
