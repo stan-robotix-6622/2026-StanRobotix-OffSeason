@@ -34,8 +34,8 @@ SwerveModule::SwerveModule(int iDrivingMotorID, int iTurningMotorID, bool iDrivi
 
 	mDrivingFeedforward = new wpi::math::SimpleMotorFeedforward<wpi::units::meters>{0_V, 12_V / ModuleConstants::kDriveWheelMaxFreeSpeed};
 	mTurningFeedforward = new wpi::math::SimpleMotorFeedforward<wpi::units::radians>{0_V, 12_V / ModuleConstants::kTurningWheelFreeSpeedRadps};
-	mDrivingPID = new wpi::math::PIDController{ModuleConstants::kDrivingP, ModuleConstants::kDrivingI, ModuleConstants::kDrivingD};
-	mTurningPID = new wpi::math::PIDController{ModuleConstants::kTurningP, ModuleConstants::kTurningI, ModuleConstants::kTurningD};
+	mDrivingPID = new wpi::math::PIDController{2.4 * ModuleConstants::kDrivingP, ModuleConstants::kDrivingI, ModuleConstants::kDrivingD};
+	mTurningPID = new wpi::math::PIDController{8, ModuleConstants::kTurningI, ModuleConstants::kTurningD};
 	mTurningPID->EnableContinuousInput(ModuleConstants::Config::kTurningClosedLoopMinInput, ModuleConstants::Config::kTurningClosedLoopMaxInput);
 
 	// Initialization of the motors' ClosedLoopController
@@ -52,7 +52,7 @@ SwerveModule::SwerveModule(int iDrivingMotorID, int iTurningMotorID, bool iDrivi
 
 void SwerveModule::setDesiredState(wpi::math::SwerveModuleVelocity iDesiredState)
 {
-	mTurningCurrentAngle = wpi::math::Rotation2d(wpi::units::radian_t(mTurningEncoder->GetPosition().Get()));
+	mTurningCurrentAngle = wpi::math::Rotation2d(wpi::units::radian_t(mTurningEncoder->GetPosition().Get() * ModuleConstants::kTurningFactor));
 	mOptimizedState = iDesiredState;
 	mOptimizedState = mOptimizedState.Optimize(mTurningCurrentAngle);
 	mOptimizedState = mOptimizedState.CosineScale(mTurningCurrentAngle);
@@ -61,17 +61,31 @@ void SwerveModule::setDesiredState(wpi::math::SwerveModuleVelocity iDesiredState
 	mTurningClosedLoopController->SetSetpoint(mOptimizedState.angle.Radians().value(), ModuleConstants::kTurningClosedLoopControlType);
 
 	if (wpi::RobotBase::IsSimulation()) {
+		wpi::telemetry::Log("Swerve/turning position", mTurningCurrentAngle);
+		wpi::telemetry::Log("Swerve/turning pid target", mOptimizedState.angle.Radians());
 		mDrivingPID->SetSetpoint(mOptimizedState.velocity.value());
 		mTurningPID->SetSetpoint(mOptimizedState.angle.Radians().value());
-		wpi::telemetry::Log("Swerve/turning pid output", mTurningPID->Calculate(mTurningMotorSim->GetVelocity()));
-		// mDrivingFlywheelSim->SetInputVoltage(
-		//   mDrivingFeedforward->Calculate(wpi::units::meters_per_second_t(mDrivingMotorSim->GetVelocity()), wpi::units::meters_per_second_t(mDrivingPID->Calculate(mDrivingMotorSim->GetVelocity()))));
+		wpi::telemetry::Log("Swerve/turning pid output", mTurningPID->Calculate(mTurningEncoder->GetPosition().Get() * ModuleConstants::kTurningFactor));
+		mDrivingFlywheelSim->SetInputVoltage(
+				mDrivingFeedforward->Calculate(
+					wpi::units::meters_per_second_t(
+						mDrivingEncoder->GetVelocity().Get() * ModuleConstants::kDrivingFactor / 60),
+					wpi::units::meters_per_second_t(
+						mDrivingPID->Calculate(mDrivingEncoder->GetVelocity().Get() * ModuleConstants::kDrivingFactor / 60))));
 		mTurningFlywheelSim->SetInputVoltage(
-				mTurningFeedforward->Calculate(wpi::units::radians_per_second_t(mTurningMotorSim->GetVelocity()), wpi::units::radians_per_second_t(mTurningPID->Calculate(mTurningMotorSim->GetVelocity()))));
-		wpi::telemetry::Log("Swerve/module turning voltage", mTurningFeedforward->Calculate(wpi::units::radians_per_second_t(mDrivingMotorSim->GetVelocity()), wpi::units::radians_per_second_t(mTurningPID->Calculate(mTurningMotorSim->GetVelocity()))), "volts");
-		// mDrivingFlywheelSim->Update(0.02_s);
+				mTurningFeedforward->Calculate(
+					wpi::units::radians_per_second_t(
+						mTurningEncoder->GetVelocity().Get() * ModuleConstants::kTurningFactor / 60),
+					wpi::units::radians_per_second_t(
+						mTurningPID->Calculate(mTurningEncoder->GetPosition().Get() * ModuleConstants::kTurningFactor))));
+		wpi::telemetry::Log("Swerve/module turning voltage", mTurningFeedforward->Calculate(
+					wpi::units::radians_per_second_t(
+						mTurningEncoder->GetVelocity().Get() * ModuleConstants::kTurningFactor / 60),
+					wpi::units::radians_per_second_t(
+						mTurningPID->Calculate(mTurningEncoder->GetPosition().Get() * ModuleConstants::kTurningFactor))));
+		mDrivingFlywheelSim->Update(0.02_s);
 		mTurningFlywheelSim->Update(0.02_s);
-		// mDrivingMotorSim->iterate(mDrivingFlywheelSim->GetAngularVelocity().value(), 12, 0.02);
+		mDrivingMotorSim->iterate(mDrivingFlywheelSim->GetAngularVelocity().value(), 12, 0.02);
 		mTurningMotorSim->iterate(mTurningFlywheelSim->GetAngularVelocity().value(), 12, 0.02);
 	}
 }
@@ -81,7 +95,7 @@ void SwerveModule::setDesiredHeading(wpi::math::Rotation2d iDesiredHeading)
 	mTurningClosedLoopController->SetSetpoint(iDesiredHeading.Radians().value(), ModuleConstants::kTurningClosedLoopControlType);
 
 	if (wpi::RobotBase::IsSimulation()) {
-		mTurningMotorSim->iterate((iDesiredHeading.Radians().value() - mTurningMotorSim->GetPosition()) / 0.02, 12, 0.02);
+		mTurningMotorSim->iterate((iDesiredHeading.Radians().value() - mTurningEncoder->GetPosition().Get() * ModuleConstants::kTurningFactor) / 0.02, 12, 0.02);
 	}
 }
 
@@ -107,20 +121,20 @@ wpi::math::SwerveModulePosition SwerveModule::getModulePosition()
 
 wpi::units::radians_per_second_t SwerveModule::getTurningVelocity()
 {
-	return wpi::units::radians_per_second_t(mTurningEncoder->GetVelocity().Get());
+	return wpi::units::radians_per_second_t(mTurningEncoder->GetVelocity().Get() * ModuleConstants::kTurningFactor / 60);
 }
 
 void SwerveModule::seedEncoder()
 {
-	mTurningEncoder->SetPosition(mTurningAbsoluteEncoder->GetPosition().Get());
+	mTurningEncoder->SetPosition(mTurningAbsoluteEncoder->GetPosition().Get() * ModuleConstants::kTurningFactor * ModuleConstants::kTurningGearRatio);
 }
 
 void SwerveModule::refreshModule()
 {
-	mModuleVelocity = wpi::math::SwerveModuleVelocity{wpi::units::meters_per_second_t(mDrivingEncoder->GetVelocity().Get()),
-	                                                  wpi::math::Rotation2d(wpi::units::radian_t(mTurningEncoder->GetPosition().Get()))};
-	mModulePosition = wpi::math::SwerveModulePosition{wpi::units::meter_t(mDrivingEncoder->GetPosition().Get()),
-	                                                  wpi::math::Rotation2d(wpi::units::radian_t(mTurningEncoder->GetPosition().Get()))};
+	mModuleVelocity = wpi::math::SwerveModuleVelocity{wpi::units::meters_per_second_t(mDrivingEncoder->GetVelocity().Get() * ModuleConstants::kDrivingFactor / 60),
+	                                                  wpi::math::Rotation2d(wpi::units::radian_t(mTurningEncoder->GetPosition().Get() * ModuleConstants::kTurningFactor))};
+	mModulePosition = wpi::math::SwerveModulePosition{wpi::units::meter_t(mDrivingEncoder->GetPosition().Get() * ModuleConstants::kDrivingFactor),
+	                                                  wpi::math::Rotation2d(wpi::units::radian_t(mTurningEncoder->GetPosition().Get() * ModuleConstants::kTurningFactor))};
 }
 
 void SwerveModule::LogTo(wpi::telemetry::TelemetryTable& table) const

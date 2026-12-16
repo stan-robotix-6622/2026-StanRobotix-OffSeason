@@ -112,8 +112,8 @@ namespace ModuleConstants
 	inline constexpr wpi::units::meters_per_second_t kDriveWheelMaxFreeSpeed = 4.9180_mps;
 
 	inline constexpr double kDrivingFactor = ModuleConstants::kWheelPerimeter.value() / kDrivingGearRatio;
-	inline constexpr double kTurningFactor = 2 * std::numbers::pi;
-
+	inline constexpr double kTurningFactor = 2 * std::numbers::pi / kTurningGearRatio;
+ 
 	inline constexpr rev::spark::SparkLowLevel::ControlType kDrivingClosedLoopControlType = rev::spark::SparkLowLevel::ControlType::kVelocity;
 	inline constexpr rev::spark::SparkLowLevel::ControlType kTurningClosedLoopControlType = rev::spark::SparkLowLevel::ControlType::kPosition;
 
