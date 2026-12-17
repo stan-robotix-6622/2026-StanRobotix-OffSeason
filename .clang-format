@@ -93,7 +93,7 @@ BreakBeforeTernaryOperators: true
 BreakInheritanceList: AfterComma
 BreakStringLiterals: false
 BreakTemplateDeclarations: true
-ColumnLimit: 0
+ColumnLimit: 2000
 CommentPragmas:  '^ IWYU pragma:'
 CompactNamespaces: false
 ConstructorInitializerIndentWidth: 4
@@ -113,7 +113,7 @@ IfMacros:
   - KJ_IF_MAYBE
 IncludeBlocks:   Regroup
 IncludeCategories:
-  - Regex:           '^<units/.*.h'
+  - Regex:           '^<(wpi/)?units/.*\.(h|hpp)>'
     Priority:        3
     SortPriority:    0
     CaseSensitive:   false

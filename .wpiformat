@@ -16,5 +16,6 @@ modifiableFileExclude {
 }
 licenseUpdateExclude {
 	src/stanbrairy/*
-	src/main/include/Configs.h$
+	src/main/include/Configs.(h|hpp)$
+	RobotixLib.(cpp|hpp|h)$
 }
