@@ -4,20 +4,15 @@
 
 #include "subsystems/SubDrivetrain.hpp"
 
-#include <wpi/system/DataLogManager.hpp>
-#include <wpi/driverstation/MatchState.hpp>
-#include <wpi/driverstation/Alliance.hpp>
-#include <wpi/framework/RobotBase.hpp>
-#include <wpi/system/Timer.hpp>
-#include <wpi/telemetry/Telemetry.hpp>
 // #include <pathplanner/lib/auto/AutoBuilder.h>
 // #include <pathplanner/lib/controllers/PPHolonomicDriveController.h>
 // #include <pathplanner/lib/util/PathPlannerLogging.h>
-
-#include <memory>
-#include <numbers>
-#include <string>
-#include <vector>
+#include <wpi/driverstation/Alliance.hpp>
+#include <wpi/driverstation/MatchState.hpp>
+#include <wpi/framework/RobotBase.hpp>
+#include <wpi/system/DataLogManager.hpp>
+#include <wpi/system/Timer.hpp>
+#include <wpi/telemetry/Telemetry.hpp>
 
 #include "Constants.hpp"
 
@@ -51,8 +46,8 @@ SubDrivetrain::SubDrivetrain()
 	mPoseEstimator = new wpi::math::SwerveDrivePoseEstimator<4>{*mKinematics, mIMU->getRotation2d(), getSwerveModulePositions(), *mStartingRobotPose};
 
 	visionMeasurementStdDevs = new wpi::util::array<double, 3>{LimelightConstants::kPoseEstimatorStandardDeviationX,
-	                                                     LimelightConstants::kPoseEstimatorStandardDeviationY,
-	                                                     LimelightConstants::kPoseEstimatorStandardDeviationYaw};
+	                                                           LimelightConstants::kPoseEstimatorStandardDeviationY,
+	                                                           LimelightConstants::kPoseEstimatorStandardDeviationYaw};
 	mPoseEstimator->SetVisionMeasurementStdDevs(*visionMeasurementStdDevs);
 
 	mField2d = new wpi::Field2d{};

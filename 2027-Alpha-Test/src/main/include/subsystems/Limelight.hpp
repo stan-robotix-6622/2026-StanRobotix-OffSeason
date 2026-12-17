@@ -4,16 +4,16 @@
 
 #pragma once
 
+#include <limelight/Limelight.h>
+
+#include <limelight/PoseEstimate.h>
 #include <wpi/math/geometry/Pose2d.hpp>
 #include <wpi/telemetry/TelemetryTable.hpp>
 
-#include <memory>
+#include <optional>
 #include <string>
 
 #include <wpi/units/angular_velocity.hpp>
-
-#include <limelight/PoseEstimate.h>
-#include <limelight/Limelight.h>
 
 class Limelight {
  public:

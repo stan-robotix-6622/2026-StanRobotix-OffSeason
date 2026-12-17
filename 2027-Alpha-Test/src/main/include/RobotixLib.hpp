@@ -20,7 +20,7 @@ namespace robotixLib
 
 		wpi::units::meter_t GetDistanceToTarget(wpi::math::Translation2d iCurrentTranslation, wpi::math::Translation2d iTargetTranslation);
 	} // namespace odometryUtils
-	
+
 	namespace pathplannerUtils
 	{
 		wpi::math::Pose2d getStartingPoseOfAuto(std::string iAutoName);

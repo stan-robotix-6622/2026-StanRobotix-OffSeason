@@ -4,19 +4,19 @@
 
 #pragma once
 
-#include <wpi/math/geometry/Rotation2d.hpp>
-#include <wpi/math/controller/PIDController.hpp>
-#include <wpi/math/controller/SimpleMotorFeedforward.hpp>
-#include <wpi/math/kinematics/SwerveModulePosition.hpp>
-#include <wpi/math/kinematics/SwerveModuleVelocity.hpp>
-#include <wpi/math/system/DCMotor.hpp>
-#include <wpi/simulation/FlywheelSim.hpp>
-#include <wpi/telemetry/TelemetryLoggable.hpp>
 #include <rev/sim/SparkMaxSim.h>
 #include <rev/SparkAbsoluteEncoder.h>
 #include <rev/SparkClosedLoopController.h>
 #include <rev/SparkMax.h>
 #include <rev/SparkRelativeEncoder.h>
+#include <wpi/math/controller/PIDController.hpp>
+#include <wpi/math/controller/SimpleMotorFeedforward.hpp>
+#include <wpi/math/geometry/Rotation2d.hpp>
+#include <wpi/math/kinematics/SwerveModulePosition.hpp>
+#include <wpi/math/kinematics/SwerveModuleVelocity.hpp>
+#include <wpi/math/system/DCMotor.hpp>
+#include <wpi/simulation/FlywheelSim.hpp>
+#include <wpi/telemetry/TelemetryLoggable.hpp>
 
 #include <wpi/units/angle.hpp>
 #include <wpi/units/angular_velocity.hpp>
@@ -43,7 +43,6 @@ class SwerveModule : public wpi::telemetry::TelemetryLoggable {
 	void refreshModule();
 
  private:
-
 	wpi::math::Rotation2d getTurningRotation() const;
 	wpi::units::radian_t getTurningPosition() const;
 	wpi::units::radians_per_second_t getTurningVelocity() const;

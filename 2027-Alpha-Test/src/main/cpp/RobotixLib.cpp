@@ -1,16 +1,19 @@
 #include "RobotixLib.hpp"
 
-#include <wpi/math/util/MathUtil.hpp>
 // #include <pathplanner/lib/commands/PathPlannerAuto.h>
+#include <wpi/math/geometry/Pose2d.hpp>
+#include <wpi/math/util/MathUtil.hpp>
 
 #include <cmath>
+#include <string>
 
-// wpi::math::Pose2d robotixLib::pathplannerUtils::getStartingPoseOfAuto(std::string iAutoName)
-// {
-// 	// wPaths is of type std::vector<std::shared_ptr<pathplanner::PathPlannerPath>>
-// 	auto wPaths = pathplanner::PathPlannerAuto::getPathGroupFromAutoFile(iAutoName);
-// 	return wPaths.front().get()->getStartingHolonomicPose().value(); // Return the first pose of the first path's poses
-// }
+wpi::math::Pose2d robotixLib::pathplannerUtils::getStartingPoseOfAuto(std::string iAutoName)
+{
+	// wPaths is of type std::vector<std::shared_ptr<pathplanner::PathPlannerPath>>
+	// auto wPaths = pathplanner::PathPlannerAuto::getPathGroupFromAutoFile(iAutoName);
+	// return wPaths.front().get()->getStartingHolonomicPose().value(); // Return the first pose of the first path's poses
+	return wpi::math::Pose2d{0_m, 0_m, 0_deg};
+}
 
 double robotixLib::deadband(double iInput, double iThreshold, bool iSquared)
 {

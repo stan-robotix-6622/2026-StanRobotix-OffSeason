@@ -4,21 +4,21 @@
 
 #pragma once
 
-#include <wpi/commands2/CommandPtr.hpp>
 #include <wpi/commands2/button/CommandGamepad.hpp>
+#include <wpi/commands2/CommandPtr.hpp>
 
 #include "subsystems/SubDrivetrain.hpp"
 
 class RobotContainer {
  public:
-  RobotContainer();
+	RobotContainer();
 
-  wpi::cmd::CommandPtr GetAutonomousCommand();
+	wpi::cmd::CommandPtr GetAutonomousCommand();
 
  private:
-  void ConfigureBindings();
+	void ConfigureBindings();
 
-  wpi::cmd::CommandGamepad* mDriverController;
+	wpi::cmd::CommandGamepad* mDriverController;
 
-  SubDrivetrain* mDrivetrain;
+	SubDrivetrain* mDrivetrain;
 };

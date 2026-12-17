@@ -27,12 +27,8 @@ SwerveModule::SwerveModule(int iDrivingMotorID, int iTurningMotorID, bool iDrivi
 		mTurningFlywheelSim = new wpi::sim::FlywheelSim{wpi::math::Models::FlywheelFromPhysicalConstants(*mTurningGearBox, ChassisConstants::kModuleMOI, ModuleConstants::kTurningGearRatio), *mTurningGearBox};
 	}
 
-	mDrivingMotor->Configure(Configs::SwerveModule::DrivingConfig(iDrivingInverted),
-	                         ModuleConstants::kDrivingResetMode,
-	                         ModuleConstants::kDrivingPersistMode);
-	mTurningMotor->Configure(Configs::SwerveModule::TurningConfig(iTurningInverted),
-	                         ModuleConstants::kTurningResetMode,
-	                         ModuleConstants::kTurningPersistMode);
+	mDrivingMotor->Configure(Configs::SwerveModule::DrivingConfig(iDrivingInverted), ModuleConstants::kDrivingResetMode, ModuleConstants::kDrivingPersistMode);
+	mTurningMotor->Configure(Configs::SwerveModule::TurningConfig(iTurningInverted), ModuleConstants::kTurningResetMode, ModuleConstants::kTurningPersistMode);
 
 	mDrivingFeedforward = new wpi::math::SimpleMotorFeedforward<wpi::units::meters>{0_V, 12_V / ModuleConstants::kDriveWheelMaxFreeSpeed};
 	mTurningFeedforward = new wpi::math::SimpleMotorFeedforward<wpi::units::radians>{0_V, 12_V / ModuleConstants::kTurningWheelFreeSpeedRadps};
@@ -68,15 +64,9 @@ void SwerveModule::setDesiredState(wpi::math::SwerveModuleVelocity iDesiredState
 		mDrivingPID->SetSetpoint(mOptimizedState.velocity.value());
 		mTurningPID->SetSetpoint(mOptimizedState.angle.Radians().value());
 		wpi::telemetry::Log("Swerve/turning pid output", mTurningPID->Calculate(getTurningPosition().value()));
-		mDrivingFlywheelSim->SetInputVoltage(mDrivingFeedforward->Calculate(
-				getDrivingVelocity(),
-				wpi::units::meters_per_second_t(mDrivingPID->Calculate(getDrivingVelocity().value()))));
-		mTurningFlywheelSim->SetInputVoltage(mTurningFeedforward->Calculate(
-				getTurningVelocity(),
-				wpi::units::radians_per_second_t(mTurningPID->Calculate(getTurningPosition().value()))));
-		wpi::telemetry::Log("Swerve/module turning voltage", mTurningFeedforward->Calculate(
-				getTurningVelocity(),
-				wpi::units::radians_per_second_t(mTurningPID->Calculate(getTurningPosition().value()))));
+		mDrivingFlywheelSim->SetInputVoltage(mDrivingFeedforward->Calculate(getDrivingVelocity(), wpi::units::meters_per_second_t(mDrivingPID->Calculate(getDrivingVelocity().value()))));
+		mTurningFlywheelSim->SetInputVoltage(mTurningFeedforward->Calculate(getTurningVelocity(), wpi::units::radians_per_second_t(mTurningPID->Calculate(getTurningPosition().value()))));
+		wpi::telemetry::Log("Swerve/module turning voltage", mTurningFeedforward->Calculate(getTurningVelocity(), wpi::units::radians_per_second_t(mTurningPID->Calculate(getTurningPosition().value()))));
 		mDrivingFlywheelSim->Update(0.02_s);
 		mTurningFlywheelSim->Update(0.02_s);
 		mDrivingMotorSim->iterate(mDrivingFlywheelSim->GetAngularVelocity().value(), 12, 0.02);
@@ -135,7 +125,7 @@ wpi::units::meter_t SwerveModule::getDrivingPosition() const
 
 wpi::units::meters_per_second_t SwerveModule::getDrivingVelocity() const
 {
-	return ModuleConstants::kWheelPerimeter * (mDrivingEncoder->GetVelocity().Get() / 1_s) / ModuleConstants::kDrivingGearRatio ;
+	return ModuleConstants::kWheelPerimeter * (mDrivingEncoder->GetVelocity().Get() / 1_s) / ModuleConstants::kDrivingGearRatio;
 }
 
 void SwerveModule::seedEncoder()

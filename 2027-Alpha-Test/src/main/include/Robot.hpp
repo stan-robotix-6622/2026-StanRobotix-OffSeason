@@ -4,32 +4,32 @@
 
 #pragma once
 
-#include <optional>
-
-#include <wpi/framework/TimedRobot.hpp>
 #include <wpi/commands2/CommandPtr.hpp>
+#include <wpi/framework/TimedRobot.hpp>
+
+#include <optional>
 
 #include "RobotContainer.hpp"
 
 class Robot : public wpi::TimedRobot {
  public:
-  Robot();
-  void RobotPeriodic() override;
-  void DisabledInit() override;
-  void DisabledPeriodic() override;
-  void DisabledExit() override;
-  void AutonomousInit() override;
-  void AutonomousPeriodic() override;
-  void AutonomousExit() override;
-  void TeleopInit() override;
-  void TeleopPeriodic() override;
-  void TeleopExit() override;
-  void UtilityInit() override;
-  void UtilityPeriodic() override;
-  void UtilityExit() override;
+	Robot();
+	void RobotPeriodic() override;
+	void DisabledInit() override;
+	void DisabledPeriodic() override;
+	void DisabledExit() override;
+	void AutonomousInit() override;
+	void AutonomousPeriodic() override;
+	void AutonomousExit() override;
+	void TeleopInit() override;
+	void TeleopPeriodic() override;
+	void TeleopExit() override;
+	void UtilityInit() override;
+	void UtilityPeriodic() override;
+	void UtilityExit() override;
 
  private:
-  std::optional<wpi::cmd::CommandPtr> m_autonomousCommand;
+	std::optional<wpi::cmd::CommandPtr> m_autonomousCommand;
 
-  RobotContainer m_container;
+	RobotContainer m_container;
 };

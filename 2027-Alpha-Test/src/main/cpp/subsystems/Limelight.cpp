@@ -6,8 +6,6 @@
 
 #include <wpi/telemetry/Telemetry.hpp>
 
-#include "Constants.hpp"
-
 Limelight::Limelight(std::string_view iName)
 {
 	mTelemetry = &wpi::telemetry::GetTable(iName);

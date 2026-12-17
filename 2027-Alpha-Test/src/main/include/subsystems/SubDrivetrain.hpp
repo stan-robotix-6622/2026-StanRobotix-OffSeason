@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <wpi/commands2/SubsystemBase.hpp>
 #include <wpi/math/estimator/SwerveDrivePoseEstimator.hpp>
 #include <wpi/math/geometry/Pose2d.hpp>
 #include <wpi/math/geometry/Translation2d.hpp>
@@ -11,11 +12,9 @@
 #include <wpi/math/kinematics/SwerveDriveKinematics.hpp>
 #include <wpi/math/kinematics/SwerveDriveOdometry.hpp>
 #include <wpi/smartdashboard/Field2d.hpp>
-#include <wpi/commands2/SubsystemBase.hpp>
 #include <wpi/telemetry/TelemetryTable.hpp>
 
-#include <memory>
-#include <string>
+#include <string_view>
 
 #include <wpi/units/angle.hpp>
 #include <wpi/units/angular_velocity.hpp>
@@ -29,7 +28,7 @@ class SubDrivetrain : public wpi::cmd::SubsystemBase {
 	SubDrivetrain();
 
 	void Periodic() override;
-	
+
 	std::string_view GetTelemetryType() const override { return "Drivetrain"; }
 	void LogTo(wpi::telemetry::TelemetryTable& table) const override;
 

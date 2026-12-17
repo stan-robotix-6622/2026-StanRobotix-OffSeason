@@ -4,10 +4,10 @@
 
 #pragma once
 
-#include <wpi/math/geometry/Pose2d.hpp>
-#include <wpi/math/geometry/Translation2d.hpp>
 #include <rev/config/SparkBaseConfig.h> // For the spark IdleMode
 #include <rev/SparkBase.h>              // Include Spark variable types
+#include <wpi/math/geometry/Pose2d.hpp>
+#include <wpi/math/geometry/Translation2d.hpp>
 
 #include <numbers>
 
@@ -17,10 +17,10 @@
 #include <wpi/units/angular_velocity.hpp>
 #include <wpi/units/current.hpp>
 #include <wpi/units/length.hpp>
-#include <wpi/units/velocity.hpp>
-#include <wpi/units/voltage.hpp>
 #include <wpi/units/mass.hpp>
 #include <wpi/units/moment_of_inertia.hpp>
+#include <wpi/units/velocity.hpp>
+#include <wpi/units/voltage.hpp>
 
 #include "RobotixLib.hpp"
 
@@ -64,8 +64,6 @@ namespace OperatorConstants
 	} // namespace Axis
 } // namespace OperatorConstants
 
-
-
 namespace PathPlannerConstants
 {
 	inline constexpr double kPTranslation = 5.0;
@@ -97,20 +95,20 @@ namespace ChassisConstants
 	inline constexpr wpi::math::Translation2d kBackRightTranslation = wpi::math::Translation2d{-(kRobotLength / 2 - kModuleCornerOffset), -(kRobotWidth / 2 - kModuleCornerOffset)};
 
 	inline constexpr wpi::units::kilogram_t kRobotMass = 60_kg;
-	inline constexpr wpi::units::kilogram_square_meter_t kRobotMOI = (kRobotMass * (kRobotWidth * kRobotWidth + kRobotLength * kRobotLength)) / 10 ; // Estimated : ~5,8kg * m ^ 2
-	inline constexpr wpi::units::kilogram_square_meter_t kModuleMOI = 1.33855_lb_sq_in; // Estimated from CAD file
-}
+	inline constexpr wpi::units::kilogram_square_meter_t kRobotMOI = (kRobotMass * (kRobotWidth * kRobotWidth + kRobotLength * kRobotLength)) / 10; // Estimated : ~5,8kg * m ^ 2
+	inline constexpr wpi::units::kilogram_square_meter_t kModuleMOI = 1.33855_lb_sq_in;                                                             // Estimated from CAD file
+} // namespace ChassisConstants
 
 namespace ModuleConstants
 {
-	inline constexpr double kDrivingGearRatio = 471 / 100;           // 471 rotations of the motor for 100 rotation of the ouput
-	inline constexpr double kTurningGearRatio = 9424 / 203;          // 9424 rotations of the motor for 203 rotations of the output
+	inline constexpr double kDrivingGearRatio = 4.71;                // 471 rotations of the motor for 100 rotation of the ouput
+	inline constexpr double kTurningGearRatio = 46.42365;            // 9424 rotations of the motor for 203 rotations of the output
 	inline constexpr wpi::units::volt_t kNominalVoltage = 12_V;      // The voltage at which the max speeds are mesured
 	inline constexpr wpi::units::meter_t kWheelRadius = 1.341628_in; // The radius of the wheels, masured with the wheelCaracterizationCommand
 	inline constexpr wpi::units::meter_t kWheelPerimeter = kWheelRadius * 2 * std::numbers::pi;
 	inline constexpr wpi::units::radians_per_second_t kTurningWheelFreeSpeedRadps = 24.260_rad_per_s;
 	inline constexpr wpi::units::meters_per_second_t kDriveWheelMaxFreeSpeed = 4.9180_mps;
- 
+
 	inline constexpr rev::spark::SparkLowLevel::ControlType kDrivingClosedLoopControlType = rev::spark::SparkLowLevel::ControlType::kVelocity;
 	inline constexpr rev::spark::SparkLowLevel::ControlType kTurningClosedLoopControlType = rev::spark::SparkLowLevel::ControlType::kPosition;
 
