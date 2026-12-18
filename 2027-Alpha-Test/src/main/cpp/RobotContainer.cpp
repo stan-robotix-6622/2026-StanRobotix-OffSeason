@@ -11,17 +11,17 @@
 
 RobotContainer::RobotContainer()
 {
-	mDriverController = new wpi::cmd::CommandGamepad{OperatorConstants::kDriverControllerPort};
+	mDriverController = new wpi::cmd::CommandXboxController{OperatorConstants::kDriverControllerPort};
 
 	mDrivetrain = new SubDrivetrain{};
 
 	wpi::telemetry::Log("DrivetrainBase", *mDrivetrain); // Log the drivetrain once for it to show up on startup
 
 	mDrivetrain->SetDefaultCommand(mDrivetrain->Run([this] {mDrivetrain->driveFieldRelative(
-	  mDriverController->GetLeftX(),
-	  mDriverController->GetLeftY(),
-	  mDriverController->GetRightX(),
-	  1 - mDriverController->GetRightTrigger());
+		mDriverController->GetLeftY(),
+		mDriverController->GetLeftX(),
+		mDriverController->GetRightX(),
+		1 - mDriverController->GetRightTrigger());
 	wpi::telemetry::Log("DrivetrainBase", *mDrivetrain); // Log the drivetrain every running iteration
 	}));
 

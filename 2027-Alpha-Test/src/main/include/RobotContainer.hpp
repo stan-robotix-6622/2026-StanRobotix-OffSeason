@@ -4,7 +4,7 @@
 
 #pragma once
 
-#include <wpi/commands2/button/CommandGamepad.hpp>
+#include <wpi/commands2/button/CommandXboxController.hpp>
 #include <wpi/commands2/CommandPtr.hpp>
 
 #include "subsystems/SubDrivetrain.hpp"
@@ -18,7 +18,7 @@ class RobotContainer {
  private:
 	void ConfigureBindings();
 
-	wpi::cmd::CommandGamepad* mDriverController;
+	wpi::cmd::CommandXboxController* mDriverController;
 
 	SubDrivetrain* mDrivetrain;
 };
