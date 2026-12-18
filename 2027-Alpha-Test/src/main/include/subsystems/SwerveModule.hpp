@@ -17,6 +17,7 @@
 #include <wpi/math/system/DCMotor.hpp>
 #include <wpi/simulation/FlywheelSim.hpp>
 #include <wpi/telemetry/TelemetryLoggable.hpp>
+#include <wpi/telemetry/TelemetryTable.hpp>
 
 #include <wpi/units/angle.hpp>
 #include <wpi/units/angular_velocity.hpp>
@@ -58,6 +59,8 @@ class SwerveModule : public wpi::telemetry::TelemetryLoggable {
 	rev::spark::SparkRelativeEncoder* mDrivingEncoder;
 	rev::spark::SparkRelativeEncoder* mTurningEncoder;
 	rev::spark::SparkAbsoluteEncoder* mTurningAbsoluteEncoder;
+
+	wpi::telemetry::TelemetryTable* mTelemetry;
 
 	// For simulation
 	wpi::math::DCMotor* mDrivingGearBox;

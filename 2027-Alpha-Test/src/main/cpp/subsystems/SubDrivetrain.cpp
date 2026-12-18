@@ -15,6 +15,7 @@
 #include <wpi/telemetry/Telemetry.hpp>
 
 #include "Constants.hpp"
+#include "subsystems/IMU.hpp"
 
 SubDrivetrain::SubDrivetrain()
 {
@@ -93,7 +94,7 @@ void SubDrivetrain::setSwerveModuleVelocities(wpi::util::array<wpi::math::Swerve
 	mBackRightModule->setDesiredState(iStates[3]);
 
 	if (wpi::RobotBase::IsSimulation()) {
-		mIMU->advanceSimulation(mKinematics->ToChassisVelocities(iStates).omega);
+		mIMU->advanceSimulation(mKinematics->ToChassisVelocities(getSwerveModuleVelocities()).omega);
 	}
 }
 
@@ -210,13 +211,13 @@ void SubDrivetrain::driveFieldRelative(float iX, float iY, float i0, double iSpe
 			                                                                    iSpeedModulation * DrivetrainConstants::kMaxDesiredSpeed * -iY,
 			                                                                    iSpeedModulation * DrivetrainConstants::kMaxDesiredAngularSpeed * i0};
 		}
+		// mDesiredChassisVelocity = mDesiredChassisVelocity.ToFieldRelative(mIMU->getRotation2d());
 	}
 	else {
 		mDesiredChassisVelocity = wpi::math::ChassisVelocities{iSpeedModulation * DrivetrainConstants::kMaxDesiredSpeed * iX,
 		                                                                    iSpeedModulation * DrivetrainConstants::kMaxDesiredSpeed * iY,
 		                                                                    iSpeedModulation * DrivetrainConstants::kMaxDesiredAngularSpeed * i0};
 	}
-	mDesiredChassisVelocity.ToFieldRelative(getPose().Rotation());
 
 	mDesiredSwerveStates = mKinematics->ToSwerveModuleVelocities(mDesiredChassisVelocity); // The array has in order: fl, fr, bl, br
 	mDesiredSwerveStates = mKinematics->DesaturateWheelVelocities(mDesiredSwerveStates, DrivetrainConstants::kAttainableSpeed);

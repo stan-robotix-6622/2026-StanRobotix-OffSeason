@@ -11,6 +11,8 @@
 #include <numbers>
 
 #include "Configs.hpp"
+#include "wpi/units/angular_velocity.hpp"
+#include "wpi/units/velocity.hpp"
 
 SwerveModule::SwerveModule(int iDrivingMotorID, int iTurningMotorID, bool iDrivingInverted, bool iTurningInverted)
 {
@@ -20,7 +22,7 @@ SwerveModule::SwerveModule(int iDrivingMotorID, int iTurningMotorID, bool iDrivi
 	// Simulation
 	if (wpi::RobotBase::IsSimulation()) {
 		mDrivingGearBox = new wpi::math::DCMotor{wpi::math::DCMotor::NEO()};
-		mTurningGearBox = new wpi::math::DCMotor{wpi::math::DCMotor::NEO550()};
+		mTurningGearBox = new wpi::math::DCMotor{wpi::math::DCMotor::NEO()};
 		mDrivingMotorSim = new rev::spark::SparkMaxSim{mDrivingMotor, mDrivingGearBox};
 		mTurningMotorSim = new rev::spark::SparkMaxSim{mTurningMotor, mTurningGearBox};
 		mDrivingFlywheelSim = new wpi::sim::FlywheelSim{wpi::math::Models::FlywheelFromPhysicalConstants(*mDrivingGearBox, 0.025_kg_sq_m, ModuleConstants::kDrivingGearRatio), *mDrivingGearBox};
@@ -32,8 +34,8 @@ SwerveModule::SwerveModule(int iDrivingMotorID, int iTurningMotorID, bool iDrivi
 
 	mDrivingFeedforward = new wpi::math::SimpleMotorFeedforward<wpi::units::meters>{0_V, 12_V / ModuleConstants::kDriveWheelMaxFreeSpeed};
 	mTurningFeedforward = new wpi::math::SimpleMotorFeedforward<wpi::units::radians>{0_V, 12_V / ModuleConstants::kTurningWheelFreeSpeedRadps};
-	mDrivingPID = new wpi::math::PIDController{2.4 * ModuleConstants::kDrivingP, ModuleConstants::kDrivingI, ModuleConstants::kDrivingD};
-	mTurningPID = new wpi::math::PIDController{8, ModuleConstants::kTurningI, ModuleConstants::kTurningD};
+	mDrivingPID = new wpi::math::PIDController{0.2, ModuleConstants::kDrivingI, ModuleConstants::kDrivingD};
+	mTurningPID = new wpi::math::PIDController{16, ModuleConstants::kTurningI, ModuleConstants::kTurningD};
 	mTurningPID->EnableContinuousInput(ModuleConstants::Config::kTurningClosedLoopMinInput, ModuleConstants::Config::kTurningClosedLoopMaxInput);
 
 	// Initialization of the motors' ClosedLoopController
@@ -43,6 +45,8 @@ SwerveModule::SwerveModule(int iDrivingMotorID, int iTurningMotorID, bool iDrivi
 	mDrivingEncoder = new rev::spark::SparkRelativeEncoder{mDrivingMotor->GetEncoder()};
 	mTurningEncoder = new rev::spark::SparkRelativeEncoder{mTurningMotor->GetEncoder()};
 	mTurningAbsoluteEncoder = new rev::spark::SparkAbsoluteEncoder{mTurningMotor->GetAbsoluteEncoder()};
+
+	mTelemetry = &wpi::telemetry::GetTable("Swerve");
 
 	refreshModule();
 	seedEncoder();
@@ -59,18 +63,31 @@ void SwerveModule::setDesiredState(wpi::math::SwerveModuleVelocity iDesiredState
 	mTurningClosedLoopController->SetSetpoint(mOptimizedState.angle.Radians().value(), ModuleConstants::kTurningClosedLoopControlType);
 
 	if (wpi::RobotBase::IsSimulation()) {
-		wpi::telemetry::Log("Swerve/turning position", mTurningCurrentAngle.Radians());
-		wpi::telemetry::Log("Swerve/turning pid target", mOptimizedState.angle.Radians());
+		mTelemetry->Log("driving velocity", getDrivingVelocity());
+		mTelemetry->Log("turning position", getTurningPosition());
+		mTelemetry->Log("driving pid target", mOptimizedState.velocity);
+		mTelemetry->Log("turning pid target", mOptimizedState.angle.Radians());
 		mDrivingPID->SetSetpoint(mOptimizedState.velocity.value());
 		mTurningPID->SetSetpoint(mOptimizedState.angle.Radians().value());
-		wpi::telemetry::Log("Swerve/turning pid output", mTurningPID->Calculate(getTurningPosition().value()));
-		mDrivingFlywheelSim->SetInputVoltage(mDrivingFeedforward->Calculate(getDrivingVelocity(), wpi::units::meters_per_second_t(mDrivingPID->Calculate(getDrivingVelocity().value()))));
-		mTurningFlywheelSim->SetInputVoltage(mTurningFeedforward->Calculate(getTurningVelocity(), wpi::units::radians_per_second_t(mTurningPID->Calculate(getTurningPosition().value()))));
-		wpi::telemetry::Log("Swerve/module turning voltage", mTurningFeedforward->Calculate(getTurningVelocity(), wpi::units::radians_per_second_t(mTurningPID->Calculate(getTurningPosition().value()))));
+		mTelemetry->Log("driving pid output", wpi::units::meters_per_second_t(mDrivingPID->Calculate(getDrivingVelocity().value())));
+		mTelemetry->Log("turning pid output", wpi::units::radians_per_second_t(mTurningPID->Calculate(getTurningPosition().value())));
+		mDrivingFlywheelSim->SetInputVoltage(mDrivingFeedforward->Calculate(wpi::units::meters_per_second_t(mDrivingPID->Calculate(getDrivingVelocity().value()))));
+		mTurningFlywheelSim->SetInputVoltage(mTurningFeedforward->Calculate(wpi::units::radians_per_second_t(mTurningPID->Calculate(getTurningPosition().value()))));
+		mTelemetry->Log("driving voltage", mDrivingFeedforward->Calculate(wpi::units::meters_per_second_t(mDrivingPID->Calculate(getDrivingVelocity().value()))));
+		mTelemetry->Log("turning voltage", mTurningFeedforward->Calculate(wpi::units::radians_per_second_t(mTurningPID->Calculate(getTurningPosition().value()))));
 		mDrivingFlywheelSim->Update(0.02_s);
 		mTurningFlywheelSim->Update(0.02_s);
-		mDrivingMotorSim->iterate(mDrivingFlywheelSim->GetAngularVelocity().value(), 12, 0.02);
-		mTurningMotorSim->iterate(mTurningFlywheelSim->GetAngularVelocity().value(), 12, 0.02);
+		mTelemetry->Log("driving sim velocity rad_per_s", ModuleConstants::kDrivingGearRatio * mDrivingFlywheelSim->GetAngularVelocity().value());
+		mTelemetry->Log("turning sim velocity rad_per_s", ModuleConstants::kDrivingGearRatio * mTurningFlywheelSim->GetAngularVelocity().value());
+		mTelemetry->Log("driving sim velocity rpm", ModuleConstants::kDrivingGearRatio * mDrivingFlywheelSim->GetAngularVelocity().convert<wpi::units::revolutions_per_minute>().value());
+		mTelemetry->Log("turning sim velocity rpm", ModuleConstants::kTurningGearRatio * mTurningFlywheelSim->GetAngularVelocity().convert<wpi::units::revolutions_per_minute>().value());
+		// mDrivingMotorSim->iterate(ModuleConstants::kDrivingGearRatio * mDrivingFlywheelSim->GetAngularVelocity().convert<wpi::units::revolutions_per_minute>().value(), 12, 0.02);
+		// mDrivingMotorSim->iterate(ModuleConstants::kDrivingGearRatio * (mOptimizedState.velocity / ModuleConstants::kWheelPerimeter) * 60_s, 12, 0.02);
+		mTurningMotorSim->iterate(ModuleConstants::kTurningGearRatio * mTurningFlywheelSim->GetAngularVelocity().convert<wpi::units::revolutions_per_minute>().value(), 12, 0.02);
+		mDrivingMotorSim->GetRelativeEncoderSim().SetVelocity(ModuleConstants::kDrivingGearRatio * mDrivingFlywheelSim->GetAngularVelocity().convert<wpi::units::revolutions_per_minute>().value());
+		mDrivingMotorSim->GetRelativeEncoderSim().SetPosition(mDrivingMotorSim->GetRelativeEncoderSim().GetPosition() + 0.02 * ModuleConstants::kDrivingGearRatio * mDrivingFlywheelSim->GetAngularVelocity().convert<wpi::units::revolutions_per_minute>().value());
+		// mTurningMotorSim->GetRelativeEncoderSim().SetVelocity(ModuleConstants::kTurningGearRatio * mTurningFlywheelSim->GetAngularVelocity().convert<wpi::units::revolutions_per_minute>().value());
+		// mTurningMotorSim->GetRelativeEncoderSim().SetPosition(mTurningMotorSim->GetRelativeEncoderSim().GetPosition() + 0.02 * ModuleConstants::kTurningGearRatio * mTurningFlywheelSim->GetAngularVelocity().convert<wpi::units::revolutions_per_minute>().value());
 	}
 }
 
